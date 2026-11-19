@@ -1,12 +1,15 @@
 import crypto from 'node:crypto';
 import { ConflictError } from '../../src/domain/errors.js';
+import { wouldCreateCycle } from '../../src/domain/graph.js';
 import type {
   Board,
   BoardStatus,
   Idea,
+  IdeaLink,
   ImageStorage,
   UploadedImage,
   User,
+  Vote,
 } from '../../src/domain/types.js';
 import type { BoardRepository, CreateBoardInput } from '../../src/repositories/boardRepository.js';
 import type {
@@ -14,7 +17,15 @@ import type {
   IdeaRepository,
   UpdateIdeaRecordInput,
 } from '../../src/repositories/ideaRepository.js';
+import type {
+  CreateLinkRecordInput,
+  LinkRepository,
+} from '../../src/repositories/linkRepository.js';
 import type { CreateUserInput, UserRepository } from '../../src/repositories/userRepository.js';
+import type {
+  CreateVoteRecordInput,
+  VoteRepository,
+} from '../../src/repositories/voteRepository.js';
 
 export class InMemoryUserRepository implements UserRepository {
   private readonly users = new Map<string, User>();
@@ -219,5 +230,119 @@ export class InMemoryImageStorage implements ImageStorage {
   async delete(storagePath: string): Promise<void> {
     this.stored.delete(storagePath);
     this.deletedPaths.push(storagePath);
+  }
+}
+
+export class InMemoryLinkRepository implements LinkRepository {
+  private readonly links = new Map<string, IdeaLink>();
+
+  async findById(id: string): Promise<IdeaLink | null> {
+    return this.links.get(id) ?? null;
+  }
+
+  async findByBoard(boardId: string): Promise<IdeaLink[]> {
+    return [...this.links.values()].filter((l) => l.boardId === boardId);
+  }
+
+  async createWithIntegrityCheck(input: CreateLinkRecordInput): Promise<IdeaLink> {
+    for (const existing of this.links.values()) {
+      if (
+        existing.sourceId === input.sourceId &&
+        existing.targetId === input.targetId &&
+        existing.type === input.type
+      ) {
+        throw new ConflictError('Duplicate link already exists');
+      }
+    }
+
+    if (input.type === 'DEPENDE_DE') {
+      const depEdges = [...this.links.values()]
+        .filter((l) => l.boardId === input.boardId && l.type === 'DEPENDE_DE')
+        .map((l) => ({ sourceId: l.sourceId, targetId: l.targetId }));
+
+      if (
+        wouldCreateCycle(depEdges, {
+          sourceId: input.sourceId,
+          targetId: input.targetId,
+        })
+      ) {
+        throw new ConflictError(
+          'DEPENDE_DE link rejected: would create a cycle in the dependency graph',
+        );
+      }
+    }
+
+    const link: IdeaLink = {
+      id: crypto.randomUUID(),
+      boardId: input.boardId,
+      sourceId: input.sourceId,
+      targetId: input.targetId,
+      type: input.type,
+      createdBy: input.createdBy,
+      createdAt: new Date(),
+    };
+    this.links.set(link.id, link);
+    return link;
+  }
+
+  async delete(id: string): Promise<boolean> {
+    return this.links.delete(id);
+  }
+}
+
+export class InMemoryVoteRepository implements VoteRepository {
+  private readonly votes = new Map<string, Vote>();
+
+  async findByBoard(boardId: string): Promise<Vote[]> {
+    return [...this.votes.values()].filter((v) => v.boardId === boardId);
+  }
+
+  async createWithLimitCheck(
+    input: CreateVoteRecordInput,
+    maxVotes: number,
+  ): Promise<Vote> {
+    let activeCount = 0;
+    for (const existing of this.votes.values()) {
+      if (existing.ideaId === input.ideaId && existing.userId === input.userId) {
+        throw new ConflictError('You have already voted for this idea');
+      }
+      if (existing.boardId === input.boardId && existing.userId === input.userId) {
+        activeCount++;
+      }
+    }
+
+    if (activeCount >= maxVotes) {
+      throw new ConflictError(
+        `Maximum of ${maxVotes} active votes per student per board reached`,
+      );
+    }
+
+    const vote: Vote = {
+      id: crypto.randomUUID(),
+      boardId: input.boardId,
+      ideaId: input.ideaId,
+      userId: input.userId,
+      createdAt: new Date(),
+    };
+    this.votes.set(vote.id, vote);
+    return vote;
+  }
+
+  async deleteByIdeaAndUser(
+    boardId: string,
+    ideaId: string,
+    userId: string,
+  ): Promise<boolean> {
+    for (const [id, vote] of this.votes.entries()) {
+      if (
+        vote.boardId === boardId &&
+        vote.ideaId === ideaId &&
+        vote.userId === userId
+      ) {
+        this.votes.delete(id);
+        return true;
+      }
+    }
+    return false;
   }
 }

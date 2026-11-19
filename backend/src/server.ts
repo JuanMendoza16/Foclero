@@ -7,13 +7,17 @@ import { SystemClock } from './domain/clock.js';
 import type { ImageStorage } from './domain/types.js';
 import { PgBoardRepository } from './repositories/boardRepository.js';
 import { PgIdeaRepository } from './repositories/ideaRepository.js';
+import { PgLinkRepository } from './repositories/linkRepository.js';
 import { PgUserRepository } from './repositories/userRepository.js';
+import { PgVoteRepository } from './repositories/voteRepository.js';
 
 const env = loadEnv();
 const pool = createPool(env.DATABASE_URL);
 const userRepo = new PgUserRepository(pool);
 const boardRepo = new PgBoardRepository(pool);
 const ideaRepo = new PgIdeaRepository(pool);
+const linkRepo = new PgLinkRepository(pool);
+const voteRepo = new PgVoteRepository(pool);
 
 const imageStorage: ImageStorage =
   env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY
@@ -43,6 +47,8 @@ const app = createApp({
   userRepo,
   boardRepo,
   ideaRepo,
+  linkRepo,
+  voteRepo,
   imageStorage,
 });
 

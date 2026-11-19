@@ -69,8 +69,36 @@ export class BoardController {
       throw new UnauthorizedError();
     }
     const { boardId } = boardIdParamSchema.parse(req.params);
-    const board = await this.boardService.getBoard(req.user, boardId);
-    res.status(200).json({ board: serializeBoard(board) });
+    const detail = await this.boardService.getBoardDetail(req.user, boardId);
+    res.status(200).json({
+      board: serializeBoard(detail.board),
+      ideas: detail.ideas.map((idea) => ({
+        id: idea.id,
+        boardId: idea.boardId,
+        authorId: idea.authorId,
+        content: idea.content,
+        imageUrl: idea.imageUrl,
+        isFeatured: idea.isFeatured,
+        createdAt: idea.createdAt.toISOString(),
+        updatedAt: idea.updatedAt.toISOString(),
+      })),
+      links: detail.links.map((link) => ({
+        id: link.id,
+        boardId: link.boardId,
+        sourceId: link.sourceId,
+        targetId: link.targetId,
+        type: link.type,
+        createdBy: link.createdBy,
+        createdAt: link.createdAt.toISOString(),
+      })),
+      votes: detail.votes.map((vote) => ({
+        id: vote.id,
+        boardId: vote.boardId,
+        ideaId: vote.ideaId,
+        userId: vote.userId,
+        createdAt: vote.createdAt.toISOString(),
+      })),
+    });
   };
 
   updateStatus = async (req: Request, res: Response): Promise<void> => {

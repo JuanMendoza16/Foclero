@@ -2,9 +2,19 @@ import crypto from 'node:crypto';
 import { isValidBoardTransition } from '../domain/boardStatus.js';
 import type { Clock } from '../domain/clock.js';
 import { ConflictError, ForbiddenError, NotFoundError } from '../domain/errors.js';
-import type { Board, BoardStatus } from '../domain/types.js';
+import type { Board, BoardStatus, Idea, IdeaLink, Vote } from '../domain/types.js';
 import type { AuthenticatedUser } from '../middlewares/auth.js';
 import type { BoardRepository } from '../repositories/boardRepository.js';
+import type { IdeaRepository } from '../repositories/ideaRepository.js';
+import type { LinkRepository } from '../repositories/linkRepository.js';
+import type { VoteRepository } from '../repositories/voteRepository.js';
+
+export interface BoardDetail {
+  board: Board;
+  ideas: Idea[];
+  links: IdeaLink[];
+  votes: Vote[];
+}
 
 export interface CreateBoardCommand {
   title: string;
@@ -20,6 +30,9 @@ export class BoardService {
   constructor(
     private readonly boardRepo: BoardRepository,
     private readonly clock: Clock,
+    private readonly ideaRepo?: IdeaRepository,
+    private readonly linkRepo?: LinkRepository,
+    private readonly voteRepo?: VoteRepository,
   ) {}
 
   async createBoard(actor: AuthenticatedUser, input: CreateBoardCommand): Promise<Board> {
@@ -89,8 +102,14 @@ export class BoardService {
     return board;
   }
 
-  async getBoard(actor: AuthenticatedUser, boardId: string): Promise<Board> {
-    return this.assertCanAccessBoard(actor, boardId);
+  async getBoardDetail(actor: AuthenticatedUser, boardId: string): Promise<BoardDetail> {
+    const board = await this.assertCanAccessBoard(actor, boardId);
+    const [ideas, links, votes] = await Promise.all([
+      this.ideaRepo ? this.ideaRepo.findByBoard(boardId) : Promise.resolve([]),
+      this.linkRepo ? this.linkRepo.findByBoard(boardId) : Promise.resolve([]),
+      this.voteRepo ? this.voteRepo.findByBoard(boardId) : Promise.resolve([]),
+    ]);
+    return { board, ideas, links, votes };
   }
 
   async transitionStatus(
