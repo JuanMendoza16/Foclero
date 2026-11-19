@@ -2,15 +2,20 @@ import cors from 'cors';
 import express, { Router, type RequestHandler } from 'express';
 import { AuthController } from './controllers/authController.js';
 import { BoardController } from './controllers/boardController.js';
+import { IdeaController } from './controllers/ideaController.js';
 import { SystemClock, type Clock } from './domain/clock.js';
+import type { ImageStorage } from './domain/types.js';
 import { createAuthMiddleware } from './middlewares/auth.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
 import type { BoardRepository } from './repositories/boardRepository.js';
+import type { IdeaRepository } from './repositories/ideaRepository.js';
 import type { UserRepository } from './repositories/userRepository.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createBoardRouter } from './routes/boardRoutes.js';
+import { createIdeaRouter } from './routes/ideaRoutes.js';
 import { AuthService } from './services/authService.js';
 import { BoardService } from './services/boardService.js';
+import { IdeaService } from './services/ideaService.js';
 
 export interface AppDependencies {
   clock?: Clock;
@@ -20,6 +25,8 @@ export interface AppDependencies {
   bcryptSaltRounds?: number;
   userRepo?: UserRepository;
   boardRepo?: BoardRepository;
+  ideaRepo?: IdeaRepository;
+  imageStorage?: ImageStorage;
   registerExtraRoutes?: (apiRouter: Router, authMiddleware?: RequestHandler) => void;
 }
 
@@ -58,10 +65,26 @@ export function createApp(deps: AppDependencies = {}) {
     apiRouter.use('/auth', createAuthRouter(authController, authMiddleware));
   }
 
+  let boardService: BoardService | undefined;
+
   if (deps.boardRepo && authMiddleware) {
-    const boardService = new BoardService(deps.boardRepo, clock);
+    boardService = new BoardService(deps.boardRepo, clock);
     const boardController = new BoardController(boardService);
     apiRouter.use('/boards', createBoardRouter(boardController, authMiddleware));
+  }
+
+  if (deps.ideaRepo && boardService && authMiddleware && deps.imageStorage) {
+    const ideaService = new IdeaService(
+      deps.ideaRepo,
+      boardService,
+      clock,
+      deps.imageStorage,
+    );
+    const ideaController = new IdeaController(ideaService);
+    apiRouter.use(
+      '/boards/:boardId/ideas',
+      createIdeaRouter(ideaController, authMiddleware),
+    );
   }
 
   if (deps.registerExtraRoutes) {
