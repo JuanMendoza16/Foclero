@@ -10,4 +10,4 @@ Todas las preguntas iniciales fueron resueltas y registradas en `docs/decisiones
 6. **[RESUELTA — DEC-06] Imágenes:** Máximo 1 imagen por idea (proveedor de storage externo a definir en `docs/PLAN.md`).
 7. **[RESUELTA — DEC-07] Equipo:** Proyecto grupal (hasta 5 integrantes).
 
-8. **[ABIERTA — Detectada en revisión T-15] Acceso multi-docente:** ¿Un usuario con rol `DOCENTE` puede ver, cambiar estado o moderar pizarras creadas por otro `DOCENTE`, o solo el `DOCENTE` creador (`board.ownerId === actor.id`) debe poder administrarlas?
+8. **[RESUELTA — DEC-08] Acceso multi-docente:** Otro `DOCENTE` puede ver, administrar y moderar pizarras creadas por otro `DOCENTE` **solo si el docente creador (`ownerId`) le otorga acceso explícito** (colaborador). Sin acceso otorgado, responde `403 Forbidden`.

@@ -52,8 +52,8 @@ describe('Database Migrations (T-03)', () => {
     };
 
     const firstRun = await runMigrations(fakePool, migrationsDir);
-    expect(firstRun).toEqual(['001_init.sql']);
-    expect(appliedInDb).toEqual(['001_init.sql']);
+    expect(firstRun).toEqual(['001_init.sql', '002_board_collaborators.sql']);
+    expect(appliedInDb).toEqual(['001_init.sql', '002_board_collaborators.sql']);
 
     const secondRun = await runMigrations(fakePool, migrationsDir);
     expect(secondRun).toEqual([]);

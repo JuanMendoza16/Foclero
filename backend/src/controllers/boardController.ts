@@ -22,6 +22,15 @@ const boardIdParamSchema = z.object({
   boardId: z.string().uuid(),
 });
 
+const collaboratorEmailSchema = z.object({
+  email: z.string().trim().email().max(255),
+});
+
+const collaboratorParamsSchema = z.object({
+  boardId: z.string().uuid(),
+  userId: z.string().uuid(),
+});
+
 function serializeBoard(board: Board) {
   return {
     id: board.id,
@@ -109,5 +118,28 @@ export class BoardController {
     const { status } = updateStatusSchema.parse(req.body);
     const board = await this.boardService.transitionStatus(req.user, boardId, status);
     res.status(200).json({ board: serializeBoard(board) });
+  };
+
+  grantCollaborator = async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw new UnauthorizedError();
+    }
+    const { boardId } = boardIdParamSchema.parse(req.params);
+    const { email } = collaboratorEmailSchema.parse(req.body);
+    const collaborator = await this.boardService.grantCollaboratorAccess(
+      req.user,
+      boardId,
+      email,
+    );
+    res.status(201).json({ collaborator });
+  };
+
+  revokeCollaborator = async (req: Request, res: Response): Promise<void> => {
+    if (!req.user) {
+      throw new UnauthorizedError();
+    }
+    const { boardId, userId } = collaboratorParamsSchema.parse(req.params);
+    await this.boardService.revokeCollaboratorAccess(req.user, boardId, userId);
+    res.status(204).send();
   };
 }

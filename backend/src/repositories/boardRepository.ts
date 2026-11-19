@@ -14,9 +14,13 @@ export interface BoardRepository {
   findById(id: string): Promise<Board | null>;
   findByInviteCode(inviteCode: string): Promise<Board | null>;
   findByOwner(ownerId: string): Promise<Board[]>;
+  findByOwnerOrCollaborator(userId: string): Promise<Board[]>;
   findByMember(userId: string): Promise<Board[]>;
   addMember(boardId: string, userId: string): Promise<void>;
   isMember(boardId: string, userId: string): Promise<boolean>;
+  addCollaborator(boardId: string, userId: string, grantedBy: string): Promise<void>;
+  removeCollaborator(boardId: string, userId: string): Promise<boolean>;
+  isCollaborator(boardId: string, userId: string): Promise<boolean>;
   updateStatus(
     boardId: string,
     expectedStatus: BoardStatus,
@@ -96,6 +100,50 @@ export class PgBoardRepository implements BoardRepository {
       [ownerId],
     );
     return result.rows.map(mapBoardRow);
+  }
+
+  async findByOwnerOrCollaborator(userId: string): Promise<Board[]> {
+    const result = await this.db.query<BoardRow>(
+      `SELECT DISTINCT b.id, b.title, b.description, b.invite_code, b.status, b.closes_at, b.owner_id, b.created_at
+       FROM boards b
+       LEFT JOIN board_collaborators bc ON bc.board_id = b.id
+       WHERE b.owner_id = $1 OR bc.user_id = $1
+       ORDER BY b.created_at DESC`,
+      [userId],
+    );
+    return result.rows.map(mapBoardRow);
+  }
+
+  async addCollaborator(
+    boardId: string,
+    userId: string,
+    grantedBy: string,
+  ): Promise<void> {
+    await this.db.query(
+      `INSERT INTO board_collaborators (board_id, user_id, granted_by)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (board_id, user_id) DO NOTHING`,
+      [boardId, userId, grantedBy],
+    );
+  }
+
+  async removeCollaborator(boardId: string, userId: string): Promise<boolean> {
+    const result = await this.db.query(
+      `DELETE FROM board_collaborators
+       WHERE board_id = $1 AND user_id = $2`,
+      [boardId, userId],
+    );
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async isCollaborator(boardId: string, userId: string): Promise<boolean> {
+    const result = await this.db.query<{ exists: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM board_collaborators WHERE board_id = $1 AND user_id = $2
+       ) AS exists`,
+      [boardId, userId],
+    );
+    return Boolean(result.rows[0]?.exists);
   }
 
   async findByMember(userId: string): Promise<Board[]> {

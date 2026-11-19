@@ -1,6 +1,6 @@
 # SPEC — Foclero (Pizarra Colaborativa de Ideas)
 
-> **Versión:** 1.0 (DEFINITIVA)
+> **Versión:** 1.1 (DEFINITIVA)
 > **Estado:** APROBADA (decisiones registradas en `docs/decisiones.md`; términos definidos en `docs/glosario.md`).
 > **Fuente de verdad:** Ningún agente ni desarrollador debe inventar reglas fuera de este documento. Ante cualquier ambigüedad futura, registrar la pregunta en `docs/preguntas.md` antes de implementar.
 
@@ -15,8 +15,8 @@
 
 ### Roles, Autenticación, Membresía y Autorización
 - **RN-04 (Autenticación):** Todo endpoint protegido sin token JWT válido responde `401 Unauthorized`.
-- **RN-05 (Autorización por rol):** Solo usuarios con rol `DOCENTE` pueden crear pizarras, cambiar su estado, destacar ideas o eliminar ideas ajenas. Si un `ESTUDIANTE` intenta estas acciones, el backend responde `403 Forbidden`.
-- **RN-06 (Membresía por código de invitación):** Toda pizarra tiene un `inviteCode` único. Un `ESTUDIANTE` solo puede ver e interactuar con una pizarra a la que se haya unido previamente mediante su `inviteCode`. Intentar acceder o operar sobre una pizarra sin ser miembro responde `403 Forbidden`; unirse con un código inexistente responde `404 Not Found`.
+- **RN-05 (Autorización por rol y colaboración docente):** Solo usuarios con rol `DOCENTE` pueden crear pizarras, cambiar su estado, destacar ideas o eliminar ideas ajenas. Sobre una pizarra existente, solo el `DOCENTE` creador (`ownerId`) o un `DOCENTE` al que el creador le haya otorgado acceso explícito de colaborador puede verla, cambiar su estado, destacar ideas o eliminar ideas ajenas; únicamente el `DOCENTE` creador puede otorgar o revocar acceso a otros docentes. Si un `ESTUDIANTE` o un `DOCENTE` sin acceso intenta estas acciones, el backend responde `403 Forbidden`.
+- **RN-06 (Membresía por código de invitación):** Toda pizarra tiene un `inviteCode` único. Un `ESTUDIANTE` solo puede ver e interactuar con una pizarra a la que se haya unido previamente mediante su `inviteCode` (y un `DOCENTE` solo si es el creador o colaborador autorizado por el creador). Intentar acceder o operar sobre una pizarra sin permiso responde `403 Forbidden`; unirse con un código inexistente responde `404 Not Found`.
 - **RN-07 (Propiedad de ideas):** Un `ESTUDIANTE` solo puede editar o eliminar ideas donde `idea.authorId === currentUser.id`. Intentar modificar o eliminar una idea ajena responde `403 Forbidden`.
 
 ### Ideas y Límites

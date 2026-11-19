@@ -211,7 +211,9 @@ CREATE INDEX idx_votes_board_user   ON votes(board_id, user_id);
 | `GET` | `/api/boards` | JWT | Lista pizarras del docente o aquellas donde el estudiante es miembro | `200`, `401` | `RN-04`, `RN-06` |
 | `POST` | `/api/boards/join` | `ESTUDIANTE` | Unirse a pizarra mediante `{ inviteCode }` (idempotente si ya es miembro) | `200`, `400`, `401`, `403`, `404` | `RN-04`, `RN-06` |
 | `GET` | `/api/boards/:boardId` | `DOCENTE` o Miembro | Detalle de pizarra con ideas, vínculos y conteo/estado de votos | `200`, `401`, `403`, `404` | `RN-04`, `RN-06` |
-| `PATCH` | `/api/boards/:boardId/status` | `DOCENTE` | Transiciona estado (`ABIERTA → VOTACIÓN → CERRADA`) | `200`, `400`, `401`, `403`, `404`, `409` | `RN-01`, `RN-04`, `RN-05` |
+| `PATCH` | `/api/boards/:boardId/status` | `DOCENTE` (owner o colaborador) | Transiciona estado (`ABIERTA → VOTACIÓN → CERRADA`) | `200`, `400`, `401`, `403`, `404`, `409` | `RN-01`, `RN-04`, `RN-05` |
+| `POST` | `/api/boards/:boardId/collaborators` | `DOCENTE` (solo owner) | Otorga acceso de colaborador a otro `DOCENTE` por `{ email }` | `201`, `400`, `401`, `403`, `404`, `409` | `RN-04`, `RN-05`, `RN-06` |
+| `DELETE` | `/api/boards/:boardId/collaborators/:userId` | `DOCENTE` (solo owner) | Revoca acceso de colaborador a otro `DOCENTE` | `204`, `400`, `401`, `403`, `404` | `RN-04`, `RN-05`, `RN-06` |
 
 ### 4.3 Ideas
 

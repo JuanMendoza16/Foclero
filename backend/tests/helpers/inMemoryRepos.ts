@@ -63,6 +63,7 @@ export class InMemoryUserRepository implements UserRepository {
 export class InMemoryBoardRepository implements BoardRepository {
   private readonly boards = new Map<string, Board>();
   private readonly members = new Set<string>();
+  private readonly collaborators = new Set<string>();
 
   private memberKey(boardId: string, userId: string): string {
     return `${boardId}:${userId}`;
@@ -98,6 +99,28 @@ export class InMemoryBoardRepository implements BoardRepository {
 
   async findByOwner(ownerId: string): Promise<Board[]> {
     return [...this.boards.values()].filter((b) => b.ownerId === ownerId);
+  }
+
+  async findByOwnerOrCollaborator(userId: string): Promise<Board[]> {
+    return [...this.boards.values()].filter(
+      (b) => b.ownerId === userId || this.collaborators.has(this.memberKey(b.id, userId)),
+    );
+  }
+
+  async addCollaborator(
+    boardId: string,
+    userId: string,
+    _grantedBy: string,
+  ): Promise<void> {
+    this.collaborators.add(this.memberKey(boardId, userId));
+  }
+
+  async removeCollaborator(boardId: string, userId: string): Promise<boolean> {
+    return this.collaborators.delete(this.memberKey(boardId, userId));
+  }
+
+  async isCollaborator(boardId: string, userId: string): Promise<boolean> {
+    return this.collaborators.has(this.memberKey(boardId, userId));
   }
 
   async findByMember(userId: string): Promise<Board[]> {

@@ -14,6 +14,16 @@ export function createBoardRouter(
   router.post('/join', requireRole('ESTUDIANTE'), controller.join);
   router.get('/:boardId', controller.getById);
   router.patch('/:boardId/status', requireRole('DOCENTE'), controller.updateStatus);
+  router.post(
+    '/:boardId/collaborators',
+    requireRole('DOCENTE'),
+    controller.grantCollaborator,
+  );
+  router.delete(
+    '/:boardId/collaborators/:userId',
+    requireRole('DOCENTE'),
+    controller.revokeCollaborator,
+  );
 
   return router;
 }

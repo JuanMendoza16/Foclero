@@ -86,6 +86,7 @@ export function createApp(deps: AppDependencies = {}) {
       deps.ideaRepo,
       deps.linkRepo,
       deps.voteRepo,
+      deps.userRepo,
     );
     const boardController = new BoardController(boardService);
     apiRouter.use('/boards', createBoardRouter(boardController, authMiddleware));

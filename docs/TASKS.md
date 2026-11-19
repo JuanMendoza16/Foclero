@@ -20,7 +20,7 @@
 
 | Estado | ID | Tarea | RN / HU | Dependencias | Criterio de verificación (Tests / Evidencia) |
 | --- | --- | --- | --- | --- | --- |
-| [x] | **T-01** | Inicializar repositorio Git, `.gitignore`, `.env.example` y configuración del subagente `revisor` (`readonly: true`) en `.cursor/agents/` | — | — | `git status` limpio; `.env` ignorado; `.env.example` documenta todas las variables de `PLAN.md`. |
+| [x] | **T-01** | Inicializar repositorio Git, `.gitignore`, `.env.example` y configuración del subagente `revisor` (`readonly: true`) en `.agents/agents/` | — | — | `git status` limpio; `.env` ignorado; `.env.example` documenta todas las variables de `PLAN.md`. |
 | [x] | **T-02** | Scaffold de `backend/` (TypeScript, Express, Vitest, Supertest, `pg`, `zod`), `createApp` con inyección de `Clock`, `errorHandler` global y `GET /api/health` | — | T-01 | Test de integración: `GET /api/health` responde `200` y errores de dominio mapean a `400/401/403/404/409`. |
 | [x] | **T-03** | Migración SQL `001_init.sql` (tablas `users`, `boards`, `board_members`, `ideas`, `idea_links`, `votes`, constraints e índices) + script runner de migraciones | `RN-01`, `RN-06`, `RN-09`, `RN-10`, `RN-13` | T-02 | Migración corre limpia sobre BD vacía y valida `CHECK`/`UNIQUE` constraints. |
 
@@ -65,6 +65,7 @@
 | Estado | ID | Tarea | RN / HU | Dependencias | Criterio de verificación (Tests / Evidencia) |
 | --- | --- | --- | --- | --- | --- |
 | [x] | **T-15** | Calibración del subagente `revisor` (`readonly: true`) con un archivo con fallas sembradas y un archivo sano, más auditoría de seguridad/permisos sobre `backend/` | `RN-01`..`RN-14` | T-10 | Reporte de auditoría con citas `archivo:línea` sin hallazgos críticos abiertos. |
+| [x] | **T-15b** | Colaboración multi-docente (`DEC-08`): migración `002_board_collaborators.sql`, endpoints `POST/DELETE /api/boards/:boardId/collaborators`, restricción de acceso a `ownerId` + colaboradores y control en UI | `RN-05`, `RN-06` | T-06, T-15 | Tests: otro `DOCENTE` sin acceso → `403`; owner otorga acceso → `201` y colaborador opera (`200`/`204`); colaborador no puede gestionar colaboradores (`403`); revocar acceso vuelve a `403`. |
 | [ ] | **T-16** | Despliegue full-stack (Neon + Render + Vercel/Netlify), verificación de CORS, subida real a Supabase Storage y `README.md` con guía de setup local y URLs de producción | `RN-14` | T-14, T-15 | Flujo completo (`HU-01` a `HU-06`) verificado en producción y suite completa de tests en verde. |
 
 ---

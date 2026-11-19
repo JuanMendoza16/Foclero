@@ -23,6 +23,10 @@ export function BoardViewPage({ boardId, onBack }: BoardViewPageProps) {
   const [targetId, setTargetId] = useState('');
   const [linkType, setLinkType] = useState<LinkType>('APOYA');
 
+  // Co-docente collaborator invitation (DEC-08)
+  const [collabEmail, setCollabEmail] = useState('');
+  const [collabNotice, setCollabNotice] = useState<string | null>(null);
+
   const loadDetail = useCallback(async () => {
     if (!token) return;
     setLoading(true);
@@ -157,6 +161,20 @@ export function BoardViewPage({ boardId, onBack }: BoardViewPageProps) {
     }
   }
 
+  async function handleGrantCollaborator(e: FormEvent) {
+    e.preventDefault();
+    if (!token) return;
+    setError(null);
+    setCollabNotice(null);
+    try {
+      const res = await api.grantCollaborator(token, boardId, collabEmail);
+      setCollabEmail('');
+      setCollabNotice(`Acceso otorgado a ${res.collaborator.name} (${res.collaborator.email}).`);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudo otorgar acceso al docente');
+    }
+  }
+
   const ideaMap = new Map(ideas.map((i) => [i.id, i]));
 
   return (
@@ -192,6 +210,26 @@ export function BoardViewPage({ boardId, onBack }: BoardViewPageProps) {
           <p>
             <strong>Votos activos usados:</strong> {myVotes.length} / 3
           </p>
+        )}
+        {user?.role === 'DOCENTE' && user.id === board.ownerId && (
+          <form onSubmit={handleGrantCollaborator} className="row" style={{ marginTop: '0.75rem' }}>
+            <label htmlFor="collab-email" style={{ width: '100%', fontWeight: 600 }}>
+              Autorizar a otro docente colaborador
+            </label>
+            <input
+              id="collab-email"
+              type="email"
+              required
+              placeholder="docente@institucion.edu"
+              value={collabEmail}
+              onChange={(e) => setCollabEmail(e.target.value)}
+              style={{ maxWidth: 280 }}
+            />
+            <button type="submit" className="secondary">
+              Otorgar acceso
+            </button>
+            {collabNotice && <span className="hint">{collabNotice}</span>}
+          </form>
         )}
       </section>
 

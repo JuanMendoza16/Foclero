@@ -123,6 +123,22 @@ export const api = {
       body: { status },
     });
   },
+  grantCollaborator(token: string, boardId: string, email: string) {
+    return request<{ collaborator: { userId: string; name: string; email: string } }>(
+      `/boards/${boardId}/collaborators`,
+      {
+        method: 'POST',
+        token,
+        body: { email },
+      },
+    );
+  },
+  revokeCollaborator(token: string, boardId: string, userId: string) {
+    return request<void>(`/boards/${boardId}/collaborators/${userId}`, {
+      method: 'DELETE',
+      token,
+    });
+  },
   createIdea(token: string, boardId: string, content: string, image?: File | null) {
     const formData = new FormData();
     formData.append('content', content);
