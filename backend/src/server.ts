@@ -1,12 +1,20 @@
 import 'dotenv/config';
 import { createApp } from './app.js';
+import { createPool } from './config/db.js';
 import { loadEnv } from './config/env.js';
 import { SystemClock } from './domain/clock.js';
+import { PgUserRepository } from './repositories/userRepository.js';
 
 const env = loadEnv();
+const pool = createPool(env.DATABASE_URL);
+const userRepo = new PgUserRepository(pool);
+
 const app = createApp({
   clock: new SystemClock(),
   corsOrigin: env.CORS_ORIGIN,
+  jwtSecret: env.JWT_SECRET,
+  jwtExpiresIn: env.JWT_EXPIRES_IN,
+  userRepo,
 });
 
 app.listen(env.PORT, () => {

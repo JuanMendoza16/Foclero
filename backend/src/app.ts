@@ -1,12 +1,21 @@
 import cors from 'cors';
-import express, { Router } from 'express';
+import express, { Router, type RequestHandler } from 'express';
+import { AuthController } from './controllers/authController.js';
 import { SystemClock, type Clock } from './domain/clock.js';
+import { createAuthMiddleware } from './middlewares/auth.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import type { UserRepository } from './repositories/userRepository.js';
+import { createAuthRouter } from './routes/authRoutes.js';
+import { AuthService } from './services/authService.js';
 
 export interface AppDependencies {
   clock?: Clock;
   corsOrigin?: string;
-  registerExtraRoutes?: (apiRouter: Router) => void;
+  jwtSecret?: string;
+  jwtExpiresIn?: string;
+  bcryptSaltRounds?: number;
+  userRepo?: UserRepository;
+  registerExtraRoutes?: (apiRouter: Router, authMiddleware?: RequestHandler) => void;
 }
 
 export function createApp(deps: AppDependencies = {}) {
@@ -29,8 +38,23 @@ export function createApp(deps: AppDependencies = {}) {
     });
   });
 
+  let authMiddleware: RequestHandler | undefined;
+
+  if (deps.userRepo) {
+    const jwtSecret = deps.jwtSecret ?? 'test-jwt-secret-must-be-at-least-32-chars';
+    const authService = new AuthService(
+      deps.userRepo,
+      jwtSecret,
+      deps.jwtExpiresIn ?? '8h',
+      deps.bcryptSaltRounds ?? 10,
+    );
+    authMiddleware = createAuthMiddleware(authService);
+    const authController = new AuthController(authService);
+    apiRouter.use('/auth', createAuthRouter(authController, authMiddleware));
+  }
+
   if (deps.registerExtraRoutes) {
-    deps.registerExtraRoutes(apiRouter);
+    deps.registerExtraRoutes(apiRouter, authMiddleware);
   }
 
   app.use('/api', apiRouter);

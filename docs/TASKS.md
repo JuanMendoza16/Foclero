@@ -30,7 +30,7 @@
 
 | Estado | ID | Tarea | RN / HU | Dependencias | Criterio de verificación (Tests / Evidencia) |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | **T-04** | Autenticación JWT: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` y middleware `auth` + `requireRole` | `RN-04`, `RN-05` | T-03 | Tests: registro/login OK, email duplicado `409`, sin token o token inválido `401`, rol insuficiente `403`. |
+| [x] | **T-04** | Autenticación JWT: `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` y middleware `auth` + `requireRole` | `RN-04`, `RN-05` | T-03 | Tests: registro/login OK, email duplicado `409`, sin token o token inválido `401`, rol insuficiente `403`. |
 | [ ] | **T-05** | Pizarras: `POST /api/boards`, `GET /api/boards`, `GET /api/boards/:boardId` y `POST /api/boards/join` con `inviteCode` único y validación de `closesAt > clock.now()` | `RN-02`, `RN-04`, `RN-05`, `RN-06` / `HU-01`, `HU-02` | T-04 | Tests con `FakeClock`: crear con `closesAt <= now` → `409`; `ESTUDIANTE` creando → `403`; acceder sin unirse → `403`; código inexistente → `404`; join exitoso → `200`. |
 | [ ] | **T-06** | Máquina de estados de pizarra: `PATCH /api/boards/:boardId/status` (`ABIERTA → VOTACIÓN → CERRADA`) | `RN-01`, `RN-04`, `RN-05` / `HU-05` | T-05 | Tests unitarios e integración: transiciones válidas `200`; retrocesos o saltos (`ABIERTA → CERRADA`, `CERRADA → ABIERTA`) → `409`; `ESTUDIANTE` → `403`. |
 
