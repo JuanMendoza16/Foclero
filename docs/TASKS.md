@@ -21,7 +21,7 @@
 | Estado | ID | Tarea | RN / HU | Dependencias | Criterio de verificación (Tests / Evidencia) |
 | --- | --- | --- | --- | --- | --- |
 | [x] | **T-01** | Inicializar repositorio Git, `.gitignore`, `.env.example` y configuración del subagente `revisor` (`readonly: true`) en `.cursor/agents/` | — | — | `git status` limpio; `.env` ignorado; `.env.example` documenta todas las variables de `PLAN.md`. |
-| [ ] | **T-02** | Scaffold de `backend/` (TypeScript, Express, Vitest, Supertest, `pg`, `zod`), `createApp` con inyección de `Clock`, `errorHandler` global y `GET /api/health` | — | T-01 | Test de integración: `GET /api/health` responde `200` y errores de dominio mapean a `400/401/403/404/409`. |
+| [x] | **T-02** | Scaffold de `backend/` (TypeScript, Express, Vitest, Supertest, `pg`, `zod`), `createApp` con inyección de `Clock`, `errorHandler` global y `GET /api/health` | — | T-01 | Test de integración: `GET /api/health` responde `200` y errores de dominio mapean a `400/401/403/404/409`. |
 | [ ] | **T-03** | Migración SQL `001_init.sql` (tablas `users`, `boards`, `board_members`, `ideas`, `idea_links`, `votes`, constraints e índices) + script runner de migraciones | `RN-01`, `RN-06`, `RN-09`, `RN-10`, `RN-13` | T-02 | Migración corre limpia sobre BD vacía y valida `CHECK`/`UNIQUE` constraints. |
 
 ---
