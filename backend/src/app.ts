@@ -63,10 +63,12 @@ export function createApp(deps: AppDependencies = {}) {
   let authMiddleware: RequestHandler | undefined;
 
   if (deps.userRepo) {
-    const jwtSecret = deps.jwtSecret ?? 'test-jwt-secret-must-be-at-least-32-chars';
+    if (!deps.jwtSecret) {
+      throw new Error('jwtSecret is required when userRepo is configured');
+    }
     const authService = new AuthService(
       deps.userRepo,
-      jwtSecret,
+      deps.jwtSecret,
       deps.jwtExpiresIn ?? '8h',
       deps.bcryptSaltRounds ?? 10,
     );

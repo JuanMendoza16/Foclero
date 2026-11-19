@@ -64,7 +64,7 @@
 
 | Estado | ID | Tarea | RN / HU | Dependencias | Criterio de verificación (Tests / Evidencia) |
 | --- | --- | --- | --- | --- | --- |
-| [ ] | **T-15** | Calibración del subagente `revisor` (`readonly: true`) con un archivo con fallas sembradas y un archivo sano, más auditoría de seguridad/permisos sobre `backend/` | `RN-01`..`RN-14` | T-10 | Reporte de auditoría con citas `archivo:línea` sin hallazgos críticos abiertos. |
+| [x] | **T-15** | Calibración del subagente `revisor` (`readonly: true`) con un archivo con fallas sembradas y un archivo sano, más auditoría de seguridad/permisos sobre `backend/` | `RN-01`..`RN-14` | T-10 | Reporte de auditoría con citas `archivo:línea` sin hallazgos críticos abiertos. |
 | [ ] | **T-16** | Despliegue full-stack (Neon + Render + Vercel/Netlify), verificación de CORS, subida real a Supabase Storage y `README.md` con guía de setup local y URLs de producción | `RN-14` | T-14, T-15 | Flujo completo (`HU-01` a `HU-06`) verificado en producción y suite completa de tests en verde. |
 
 ---

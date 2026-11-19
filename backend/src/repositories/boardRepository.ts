@@ -17,7 +17,11 @@ export interface BoardRepository {
   findByMember(userId: string): Promise<Board[]>;
   addMember(boardId: string, userId: string): Promise<void>;
   isMember(boardId: string, userId: string): Promise<boolean>;
-  updateStatus(boardId: string, status: BoardStatus): Promise<Board | null>;
+  updateStatus(
+    boardId: string,
+    expectedStatus: BoardStatus,
+    nextStatus: BoardStatus,
+  ): Promise<Board | null>;
 }
 
 interface BoardRow {
@@ -125,13 +129,17 @@ export class PgBoardRepository implements BoardRepository {
     return Boolean(result.rows[0]?.exists);
   }
 
-  async updateStatus(boardId: string, status: BoardStatus): Promise<Board | null> {
+  async updateStatus(
+    boardId: string,
+    expectedStatus: BoardStatus,
+    nextStatus: BoardStatus,
+  ): Promise<Board | null> {
     const result = await this.db.query<BoardRow>(
       `UPDATE boards
-       SET status = $2
-       WHERE id = $1
+       SET status = $3
+       WHERE id = $1 AND status = $2
        RETURNING id, title, description, invite_code, status, closes_at, owner_id, created_at`,
-      [boardId, status],
+      [boardId, expectedStatus, nextStatus],
     );
     const row = result.rows[0];
     return row ? mapBoardRow(row) : null;

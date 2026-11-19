@@ -66,7 +66,11 @@ export class IdeaService {
       );
     } catch (err) {
       if (imageStoragePath) {
-        await this.imageStorage.delete(imageStoragePath);
+        try {
+          await this.imageStorage.delete(imageStoragePath);
+        } catch (cleanupErr) {
+          console.error('Failed to clean up orphaned image:', cleanupErr);
+        }
       }
       throw err;
     }
@@ -118,7 +122,11 @@ export class IdeaService {
       });
     } catch (err) {
       if (newStoragePath) {
-        await this.imageStorage.delete(newStoragePath);
+        try {
+          await this.imageStorage.delete(newStoragePath);
+        } catch (cleanupErr) {
+          console.error('Failed to clean up orphaned replacement image:', cleanupErr);
+        }
       }
       throw err;
     }

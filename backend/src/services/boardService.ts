@@ -132,9 +132,9 @@ export class BoardService {
       );
     }
 
-    const updated = await this.boardRepo.updateStatus(boardId, nextStatus);
+    const updated = await this.boardRepo.updateStatus(boardId, board.status, nextStatus);
     if (!updated) {
-      throw new NotFoundError('Board not found');
+      throw new ConflictError('Board status was already changed concurrently');
     }
     return updated;
   }

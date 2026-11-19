@@ -114,12 +114,16 @@ export class InMemoryBoardRepository implements BoardRepository {
     return this.members.has(this.memberKey(boardId, userId));
   }
 
-  async updateStatus(boardId: string, status: BoardStatus): Promise<Board | null> {
+  async updateStatus(
+    boardId: string,
+    expectedStatus: BoardStatus,
+    nextStatus: BoardStatus,
+  ): Promise<Board | null> {
     const board = this.boards.get(boardId);
-    if (!board) {
+    if (!board || board.status !== expectedStatus) {
       return null;
     }
-    const updated: Board = { ...board, status };
+    const updated: Board = { ...board, status: nextStatus };
     this.boards.set(boardId, updated);
     return updated;
   }
