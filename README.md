@@ -29,7 +29,7 @@ Aplicación web full-stack para sesiones de brainstorming y votación por fases 
 | `docs/TASKS.md` | Plan de tareas atómicas (`T-01`..`T-16`) y estado de avance. |
 | `docs/decisiones.md` | Decisiones de producto (`DEC-01`..`DEC-07`). |
 | `docs/preguntas.md` | Registro de preguntas resueltas y abiertas. |
-| `.cursor/agents/revisor.md` | Subagente auditor de solo lectura (`readonly: true`). |
+| `.agents/agents/revisor.md` | Subagente auditor de solo lectura (`readonly: true`). |
 
 ## Despliegue recomendado
 

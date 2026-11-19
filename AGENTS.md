@@ -14,11 +14,11 @@ Seguir estrictamente el orden del Desarrollo Guiado por la Spec:
 - **Principios:** KISS, DRY, YAGNI. Sin datos mock en producción ni almacenamiento de imágenes en disco local.
 
 ## 3. Higiene de Repositorio
-- **Versionar:** `.env.example`, `docs/`, `AGENTS.md`, `.cursor/rules/`, `package-lock.json` y migraciones de base de datos.
+- **Versionar:** `.env.example`, `docs/`, `AGENTS.md`, `.agents/`, `package-lock.json` y migraciones de base de datos.
 - **Excluir (`.gitignore`):** `.env`, `node_modules/`, `dist/`, archivos temporales.
 - **Commits:** Conventional Commits, pequeños y verificables con tests en verde.
 
-## 4. Subagentes Recomendados (`.cursor/agents/`)
+## 4. Subagentes Recomendados (`.agents/agents/`)
 - `analista`: refina `SPEC.md` y verifica cobertura de RN.
 - `arquitecto`: diseña `PLAN.md` y `TASKS.md` sin inventar reglas de negocio.
 - `revisor` (`readonly: true`): audita seguridad, validación de entrada, fallos silenciosos, volumen y permisos (`archivo:línea`). Debe calibrarse con archivos con fallas y archivos sanos.
