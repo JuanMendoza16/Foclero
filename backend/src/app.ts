@@ -1,12 +1,16 @@
 import cors from 'cors';
 import express, { Router, type RequestHandler } from 'express';
 import { AuthController } from './controllers/authController.js';
+import { BoardController } from './controllers/boardController.js';
 import { SystemClock, type Clock } from './domain/clock.js';
 import { createAuthMiddleware } from './middlewares/auth.js';
 import { errorHandler, notFoundHandler } from './middlewares/errorHandler.js';
+import type { BoardRepository } from './repositories/boardRepository.js';
 import type { UserRepository } from './repositories/userRepository.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createBoardRouter } from './routes/boardRoutes.js';
 import { AuthService } from './services/authService.js';
+import { BoardService } from './services/boardService.js';
 
 export interface AppDependencies {
   clock?: Clock;
@@ -15,6 +19,7 @@ export interface AppDependencies {
   jwtExpiresIn?: string;
   bcryptSaltRounds?: number;
   userRepo?: UserRepository;
+  boardRepo?: BoardRepository;
   registerExtraRoutes?: (apiRouter: Router, authMiddleware?: RequestHandler) => void;
 }
 
@@ -51,6 +56,12 @@ export function createApp(deps: AppDependencies = {}) {
     authMiddleware = createAuthMiddleware(authService);
     const authController = new AuthController(authService);
     apiRouter.use('/auth', createAuthRouter(authController, authMiddleware));
+  }
+
+  if (deps.boardRepo && authMiddleware) {
+    const boardService = new BoardService(deps.boardRepo, clock);
+    const boardController = new BoardController(boardService);
+    apiRouter.use('/boards', createBoardRouter(boardController, authMiddleware));
   }
 
   if (deps.registerExtraRoutes) {
