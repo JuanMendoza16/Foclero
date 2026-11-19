@@ -37,3 +37,10 @@ Aplicación web full-stack para sesiones de brainstorming y votación por fases 
 - **Storage de imágenes:** Supabase Storage (bucket privado/público configurado vía `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` y `SUPABASE_STORAGE_BUCKET`).
 - **Backend:** Render (`npm run build && npm start` en `backend/`).
 - **Frontend:** Vercel o Netlify (`npm run build` en `frontend/`).
+
+## Colaboradores
+
+- **Juan Mendoza**
+- **Tobías Vera**
+- **Joaquín Herreros**
+- **Dante Battiato**
