@@ -44,3 +44,4 @@ Aplicación web full-stack para sesiones de brainstorming y votación por fases 
 - **Tobías Vera**
 - **Joaquín Herreros**
 - **Dante Battiato**
+- **Fernando Faccini**
